@@ -1,17 +1,17 @@
 export abstract class Base {
-  isValid: boolean;
+	isValid: boolean;
 
-  constructor() {
-    this.isValid = true;
-  }
+	constructor() {
+		this.isValid = true;
+	}
 
-  protected verifyDate(date: string) {
-    const dateObj = new Date(date);
+	protected verifyDate(date: string) {
+		const dateObj = new Date(date);
 
-    if (dateObj > new Date() || isNaN(dateObj.getTime())) {
-      this.isValid = false;
-    }
+		if (dateObj > new Date() || Number.isNaN(dateObj.getTime())) {
+			this.isValid = false;
+		}
 
-    return dateObj;
-  }
+		return dateObj;
+	}
 }
