@@ -5,7 +5,7 @@ Parser de arquivos JSONL contendo dados de clubes de futebol e seus jogadores. L
 ## Pré-requisitos
 
 - **Node.js** `v24.19.0` (ver `.nvmrc`)
-- **pnpm** `>= 11.20.0`
+- **pnpm** `>= 11.20.0` ou `npm >= 10.x`
 
 ## Instalação
 
