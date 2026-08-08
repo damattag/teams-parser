@@ -36,7 +36,6 @@ export async function writeCsvInBatches(
 	outputPath: typeof TEAMS_FILE | typeof PLAYERS_FILE,
 ): Promise<void> {
 	const isFirstWrite = !writtenFiles.has(outputPath);
-	console.log(isFirstWrite);
 	writtenFiles.add(outputPath);
 
 	const fileStream = createWriteStream(outputPath, {

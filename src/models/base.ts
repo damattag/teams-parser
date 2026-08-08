@@ -8,6 +8,8 @@ export abstract class Base {
 
 	protected verifyDate(date?: string | null) {
 		if (!date) {
+			this.isValid = false;
+
 			return '';
 		}
 
@@ -28,14 +30,20 @@ export abstract class Base {
 
 	protected verifyNumber(value?: number | null) {
 		if (value === null || value === undefined || value < 0) {
+			this.isValid = false;
+
 			return '';
 		}
 
 		return value;
 	}
 
-	protected verifyString(value?: string | null) {
+	protected verifyString(value?: string | null, canBeEmpty = false) {
 		if (!value) {
+			if (!canBeEmpty) {
+				this.isValid = false;
+			}
+
 			return '';
 		}
 

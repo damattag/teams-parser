@@ -44,7 +44,7 @@ export class Team extends Base implements TeamProps {
 		this.País = this.verifyString(input.country);
 		this.Estádio = this.verifyString(input.stadium);
 		this.Presidente = this.verifyString(input.president);
-		this.Apelido = this.verifyString(input.nickname);
+		this.Apelido = this.verifyString(input.nickname, true);
 		this.Cores = this.parseColors(input.colors);
 		this.verifyChampionship(input.championship);
 	}
