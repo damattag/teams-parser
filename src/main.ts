@@ -4,8 +4,11 @@ import { writeCsvInBatches } from './create-file.ts';
 import type { InputTeam } from './interfaces/input.ts';
 import { Player } from './models/players.ts';
 import { Team } from './models/teams.ts';
+import { writeLock } from './write-lock.ts';
 
 const BATCH_SIZE = 100;
+const MAX_CONCURRENCY = 10;
+
 export const TEAMS_FILE = 'outputs/clubs.csv' as const;
 export const PLAYERS_FILE = 'outputs/players.csv' as const;
 
@@ -34,53 +37,81 @@ async function main() {
 		crlfDelay: Infinity,
 	});
 
-	const teams: Team[] = [];
-	const players: Player[] = [];
+	console.time('Total time');
+
+	const rawLinesBatch: string[] = [];
+	const activePromises: Set<Promise<void>> = new Set();
+
+	const processBatchAndWrite = async (linesToProcess: string[]) => {
+		const teamsBatch: Team[] = [];
+		const playersBatch: Player[] = [];
+
+		for (const line of linesToProcess) {
+			if (!line.trim()) continue;
+
+			let data: InputTeam;
+			try {
+				data = JSON.parse(line) as InputTeam;
+			} catch (error) {
+				console.error('Error parsing line:', line);
+				continue;
+			}
+
+			const team = new Team(data);
+
+			if (!team.isValid) {
+				continue;
+			}
+
+			for (const player of data.players) {
+				const playerObj = new Player({ club_id: data.club_id, ...player });
+
+				if (playerObj.isValid) {
+					playersBatch.push(playerObj);
+				}
+			}
+
+			teamsBatch.push(team);
+		}
+
+		await writeLock.runExclusive(async () => {
+			if (teamsBatch.length > 0) {
+				await writeCsvInBatches(teamsBatch, TEAMS_FILE);
+			}
+			if (playersBatch.length > 0) {
+				await writeCsvInBatches(playersBatch, PLAYERS_FILE);
+			}
+		});
+	};
+
 	for await (const line of lines) {
-		if (!line.trim()) continue;
+		rawLinesBatch.push(line);
 
-		let data: InputTeam;
-		try {
-			data = JSON.parse(line) as InputTeam;
-		} catch (error) {
-			console.error('Error parsing line:', line);
-			continue;
-		}
+		if (rawLinesBatch.length >= BATCH_SIZE) {
+			const batchToProcess = [...rawLinesBatch];
+			rawLinesBatch.length = 0;
 
-		const team = new Team(data);
+			const promise = processBatchAndWrite(batchToProcess);
+			activePromises.add(promise);
 
-		if (!team.isValid) {
-			continue;
-		}
+			promise.finally(() => {
+				activePromises.delete(promise);
+			});
 
-		for (const player of data.players) {
-			const playerObj = new Player({ club_id: data.club_id, ...player });
-
-			if (playerObj.isValid) {
-				players.push(playerObj);
+			if (activePromises.size >= MAX_CONCURRENCY) {
+				await Promise.race(activePromises);
 			}
 		}
-
-		teams.push(team);
-
-		if (teams.length >= BATCH_SIZE) {
-			await writeCsvInBatches(teams, TEAMS_FILE);
-			teams.length = 0;
-		}
-
-		if (players.length >= BATCH_SIZE) {
-			await writeCsvInBatches(players, PLAYERS_FILE);
-			players.length = 0;
-		}
 	}
 
-	if (teams.length > 0) {
-		await writeCsvInBatches(teams, TEAMS_FILE);
+	if (rawLinesBatch.length > 0) {
+		const promise = processBatchAndWrite(rawLinesBatch);
+		activePromises.add(promise);
 	}
 
-	if (players.length > 0) {
-		await writeCsvInBatches(players, PLAYERS_FILE);
-	}
+	await Promise.all(activePromises);
+
+	console.timeEnd('Total time');
 }
 
 main();
