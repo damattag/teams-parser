@@ -6,8 +6,8 @@ import { Player } from './models/players.ts';
 import { Team } from './models/teams.ts';
 
 const BATCH_SIZE = 100;
-const TEAMS_FILE = 'outputs/clubs.csv';
-const PLAYERS_FILE = 'outputs/players.csv';
+export const TEAMS_FILE = 'outputs/clubs.csv' as const;
+export const PLAYERS_FILE = 'outputs/players.csv' as const;
 
 async function main() {
 	process.on('uncaughtException', (error) => {

@@ -39,17 +39,9 @@ export abstract class Base {
 			return '';
 		}
 
-		const normalizedValue = value
+		return value
 			.replace(/\r\n/g, '\n')
 			.replace(/\r/g, '\n')
 			.replace(/\n/g, '\r\n');
-
-		const mustQuote = /[",\r\n]/.test(normalizedValue);
-
-		if (!mustQuote) {
-			return normalizedValue;
-		}
-
-		return `"${normalizedValue.replace(/"/g, '""')}"`;
 	}
 }

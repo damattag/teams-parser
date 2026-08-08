@@ -2,50 +2,50 @@ import type { InputTeam } from '../interfaces/input.ts';
 import { Base } from './base.ts';
 
 interface TeamProps {
-	id: string;
-	name: string;
-	championship: string;
-	foundingDate: string;
-	city: string;
-	state: string;
-	country: string;
-	stadium: string;
-	president: string;
-	nickname: string | null;
-	colors: string;
+	'Id do Clube': string;
+	Nome: string;
+	Campeonato: string;
+	'Data de Fundação': string;
+	Cidade: string;
+	Estado: string;
+	País: string;
+	Estádio: string;
+	Presidente: string;
+	Apelido: string | null;
+	Cores: string;
 
 	isValid: boolean;
 }
 
 export class Team extends Base implements TeamProps {
-	id: string;
-	name: string;
-	championship: string;
-	foundingDate: string;
-	city: string;
-	state: string;
-	country: string;
-	stadium: string;
-	president: string;
-	nickname: string | null;
-	colors: string;
+	'Id do Clube': string;
+	Nome: string;
+	Campeonato: string;
+	'Data de Fundação': string;
+	Cidade: string;
+	Estado: string;
+	País: string;
+	Estádio: string;
+	Presidente: string;
+	Apelido: string | null;
+	Cores: string;
 
 	private validChampionships = ['SERIE A', 'SERIE B'];
 
 	constructor(input: Omit<InputTeam, 'players'>) {
 		super();
 
-		this.id = this.verifyString(input.club_id);
-		this.name = this.verifyString(input.name);
-		this.championship = this.verifyString(input.championship);
-		this.foundingDate = this.verifyDate(input.founding_date);
-		this.city = this.verifyString(input.city);
-		this.state = this.verifyString(input.state);
-		this.country = this.verifyString(input.country);
-		this.stadium = this.verifyString(input.stadium);
-		this.president = this.verifyString(input.president);
-		this.nickname = this.verifyString(input.nickname);
-		this.colors = this.parseColors(input.colors);
+		this['Id do Clube'] = this.verifyString(input.club_id);
+		this.Nome = this.verifyString(input.name);
+		this.Campeonato = this.verifyString(input.championship);
+		this['Data de Fundação'] = this.verifyDate(input.founding_date);
+		this.Cidade = this.verifyString(input.city);
+		this.Estado = this.verifyString(input.state);
+		this.País = this.verifyString(input.country);
+		this.Estádio = this.verifyString(input.stadium);
+		this.Presidente = this.verifyString(input.president);
+		this.Apelido = this.verifyString(input.nickname);
+		this.Cores = this.parseColors(input.colors);
 		this.verifyChampionship(input.championship);
 	}
 
