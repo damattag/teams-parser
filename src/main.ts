@@ -34,12 +34,19 @@ async function main() {
 		crlfDelay: Infinity,
 	});
 
-	const teams = new Set<Team>();
-	const players = new Set<Player>();
+	const teams: Team[] = [];
+	const players: Player[] = [];
 	for await (const line of lines) {
 		if (!line.trim()) continue;
 
-		const data = JSON.parse(line) as InputTeam;
+		let data: InputTeam;
+		try {
+			data = JSON.parse(line) as InputTeam;
+		} catch (error) {
+			console.error('Error parsing line:', line);
+			continue;
+		}
+
 		const team = new Team(data);
 
 		if (!team.isValid) {
@@ -50,28 +57,28 @@ async function main() {
 			const playerObj = new Player({ club_id: data.club_id, ...player });
 
 			if (playerObj.isValid) {
-				players.add(playerObj);
+				players.push(playerObj);
 			}
 		}
 
-		teams.add(team);
+		teams.push(team);
 
-		if (teams.size >= BATCH_SIZE) {
+		if (teams.length >= BATCH_SIZE) {
 			await writeCsvInBatches(teams, TEAMS_FILE);
-			teams.clear();
+			teams.length = 0;
 		}
 
-		if (players.size >= BATCH_SIZE) {
+		if (players.length >= BATCH_SIZE) {
 			await writeCsvInBatches(players, PLAYERS_FILE);
-			players.clear();
+			players.length = 0;
 		}
 	}
 
-	if (teams.size > 0) {
+	if (teams.length > 0) {
 		await writeCsvInBatches(teams, TEAMS_FILE);
 	}
 
-	if (players.size > 0) {
+	if (players.length > 0) {
 		await writeCsvInBatches(players, PLAYERS_FILE);
 	}
 }

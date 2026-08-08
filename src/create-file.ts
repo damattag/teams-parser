@@ -29,18 +29,27 @@ const PLAYERS_COLUMNS = [
 	'Número da Camisa',
 ];
 
+const writtenFiles = new Set<string>();
+
 export async function writeCsvInBatches(
 	records: Iterable<Record<string, unknown>>,
 	outputPath: typeof TEAMS_FILE | typeof PLAYERS_FILE,
 ): Promise<void> {
-	const fileStream = createWriteStream(outputPath, { encoding: 'utf8' });
+	const isFirstWrite = !writtenFiles.has(outputPath);
+	console.log(isFirstWrite);
+	writtenFiles.add(outputPath);
+
+	const fileStream = createWriteStream(outputPath, {
+		encoding: 'utf8',
+		flags: isFirstWrite ? 'w' : 'a',
+	});
 
 	const csvStream = stringify({
-		header: true,
+		header: isFirstWrite,
 		record_delimiter: '\r\n',
 		quoted: false,
 		quoted_match: /[",\r\n]/,
-		bom: true,
+		bom: isFirstWrite,
 		columns: outputPath === TEAMS_FILE ? TEAMS_COLUMNS : PLAYERS_COLUMNS,
 	});
 
