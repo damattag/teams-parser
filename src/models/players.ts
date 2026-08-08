@@ -1,47 +1,37 @@
-import { Base } from './base';
+import type { InputPlayer } from '../interfaces/input.ts';
+import { Base } from './base.ts';
 
 interface PlayerProps {
 	teamId: string;
 	id: string;
 	name: string;
-	age: number;
-	goals: number;
-	debutDate: Date;
-	position: string;
-	number: number;
-}
-
-interface PlayerInput {
-	teamId: string;
-	id: string;
-	name: string;
-	age: number;
-	goals: number;
+	age: number | '';
+	goals: number | '';
 	debutDate: string;
 	position: string;
-	number: number;
+	number: number | '';
 }
 
 export class Player extends Base implements PlayerProps {
 	teamId: string;
 	id: string;
 	name: string;
-	age: number;
-	goals: number;
-	debutDate: Date;
+	age: number | '';
+	goals: number | '';
+	debutDate: string;
 	position: string;
-	number: number;
+	number: number | '';
 
-	constructor(input: PlayerInput) {
+	constructor(input: InputPlayer & { club_id: string }) {
 		super();
 
-		this.id = input.id;
-		this.name = input.name;
-		this.position = input.position;
-		this.number = input.number;
-		this.teamId = input.teamId;
-		this.age = input.age;
-		this.goals = input.goals;
-		this.debutDate = this.verifyDate(input.debutDate);
+		this.id = this.verifyString(input.player_id);
+		this.name = this.verifyString(input.name);
+		this.position = this.verifyString(input.position);
+		this.number = this.verifyNumber(input.shirt_number);
+		this.teamId = this.verifyString(input.club_id);
+		this.age = this.verifyNumber(input.age);
+		this.goals = this.verifyNumber(input.goals);
+		this.debutDate = this.verifyDate(input.debut_date);
 	}
 }

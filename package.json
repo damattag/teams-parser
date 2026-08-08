@@ -3,6 +3,7 @@
 	"version": "1.0.0",
 	"description": "",
 	"main": "index.js",
+	"type": "module",
 	"scripts": {
 		"start": "node src/main.ts"
 	},
@@ -16,7 +17,6 @@
 			"onFail": "download"
 		}
 	},
-	"type": "module",
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.7",
 		"@types/node": "^26.1.2",
