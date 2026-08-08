@@ -1,4 +1,5 @@
 export abstract class Base {
+	[key: string]: unknown;
 	isValid: boolean;
 
 	constructor() {

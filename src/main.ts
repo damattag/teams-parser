@@ -1,13 +1,31 @@
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { writeCsvInBatches } from './create-file.ts';
 import type { InputTeam } from './interfaces/input.ts';
 import { Player } from './models/players.ts';
 import { Team } from './models/teams.ts';
 
 const BATCH_SIZE = 100;
+const TEAMS_FILE = 'outputs/clubs.csv';
+const PLAYERS_FILE = 'outputs/players.csv';
 
 async function main() {
-	const file = createReadStream('./sample_clubes (1).jsonl', {
+	process.on('uncaughtException', (error) => {
+		console.error('Uncaught Exception:', error);
+	});
+
+	process.on('unhandledRejection', (reason, _promise) => {
+		console.error('Unhandled Rejection:', reason);
+	});
+
+	const filePath = process.argv[2];
+
+	if (!filePath) {
+		console.error('Please provide a file path');
+		process.exit(1);
+	}
+
+	const file = createReadStream(filePath, {
 		encoding: 'utf-8',
 	});
 
@@ -37,10 +55,25 @@ async function main() {
 		}
 
 		teams.add(team);
+
+		if (teams.size >= BATCH_SIZE) {
+			await writeCsvInBatches(teams, TEAMS_FILE);
+			teams.clear();
+		}
+
+		if (players.size >= BATCH_SIZE) {
+			await writeCsvInBatches(players, PLAYERS_FILE);
+			players.clear();
+		}
 	}
 
-	console.log(teams.size);
-	console.log(players.size);
+	if (teams.size > 0) {
+		await writeCsvInBatches(teams, TEAMS_FILE);
+	}
+
+	if (players.size > 0) {
+		await writeCsvInBatches(players, PLAYERS_FILE);
+	}
 }
 
 main();

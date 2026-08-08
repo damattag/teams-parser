@@ -207,15 +207,15 @@ importers:
 
   .:
     dependencies:
-      csv-writer:
-        specifier: ^1.6.0
-        version: 1.6.0
+      csv-stringify:
+        specifier: 6.8.3
+        version: 6.8.3
     devDependencies:
       '@biomejs/biome':
-        specifier: ^2.5.7
+        specifier: 2.5.7
         version: 2.5.7
       '@types/node':
-        specifier: ^26.1.2
+        specifier: 26.1.2
         version: 26.1.2
       typescript:
         specifier: 7.0.2
@@ -403,8 +403,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  csv-writer@1.6.0:
-    resolution: {integrity: sha512-NOx7YDFWEsM/fTRAJjRpPp8t+MKRVvniAg9wQlUKx20MFrPs73WLJhFf5iteqrxNYnsy924K3Iroh3yNHeYd2g==}
+  csv-stringify@6.8.3:
+    resolution: {integrity: sha512-gIeSCvq5F4VtXV3naV3VAewLhBkiZBz+PPhTOA8H3Y8h/ELa+R1ml0GZck/4/Nzo9ep2lvOluilJ6MJlbZsKMA==}
 
   typescript@7.0.2:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
@@ -515,7 +515,7 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  csv-writer@1.6.0: {}
+  csv-stringify@6.8.3: {}
 
   typescript@7.0.2:
     optionalDependencies:
