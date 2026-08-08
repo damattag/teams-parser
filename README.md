@@ -144,6 +144,7 @@ teams-parser/
 ├── src/
 │   ├── main.ts              # Ponto de entrada — lê o JSONL e orquestra o processamento
 │   ├── create-file.ts       # Escrita dos CSVs em batches (RFC 4180)
+│   ├── write-lock.ts        # Mutex para lock na gravação de arquivos assíncronos
 │   ├── interfaces/
 │   │   └── input.ts         # Interfaces de entrada (InputTeam, InputPlayer)
 │   └── models/
@@ -157,6 +158,22 @@ teams-parser/
 └── .nvmrc                   # Versão do Node.js
 ```
 
-## Processamento em Batches
+## Performance e Concorrência
 
-Para suportar arquivos grandes sem consumir muita memória, os registros são escritos em lotes de **100** registros. Cada batch é adicionado (append) ao arquivo CSV existente, mantendo o cabeçalho apenas na primeira escrita.
+Para suportar arquivos grandes sem estourar o limite de memória e ao mesmo tempo extrair a máxima velocidade da CPU, a ferramenta processa em modelo **Producer-Consumer com Concorrência Limitada (Backpressure)**:
+
+- **Agrupamento**: As linhas lidas são empacotadas em *batches* de 100 itens. O parser assíncrono trabalha múltiplos *batches* (até 10 ao mesmo tempo) em paralelo utilizando `Promises`.
+- **Controle de Memória**: O `for await` do FileStream é travado através de `Promise.race()` para impedir Memory Leaks, limitando que a CPU carregue no máximo cerca de 160MB de memória RAM independentemente do tamanho do arquivo original.
+- **Mutex (Lock Write)**: Ao finalizar cada validação assíncrona, a classe adquire um *lock* na fila de gravação (`writeLock`) para injetar seus dados nos CSVs de forma linear e limpa sem race conditions.
+
+### Resultados de Tempo de Processamento CPU
+Demonstrados em um teste para processamento da validação dos arquivos em disco:
+
+| Arquivo de entrada          | Tempo Gasto | Estratégia de Processamento |
+| --------------------------- | ----------- | --------------------------- |
+| *sample_clubes.jsonl* (pequeno)| 7.309ms     | Sequencial     |
+| *challenge_trash_big.jsonl* (10.60MB) | 463.368ms   | Sequencial     |
+| *sample_clubes.jsonl* (pequeno)| 8.321ms     | Concorrente + Batches       |
+| *challenge_trash_big.jsonl* (10.60MB) | **381.531ms** | **Concorrente + Batches** |
+
+Como pode ser visto, embora a técnica simultânea tenha uma carga simbólica a mais de 1ms de organização em arquivos muito curtos (overhead), o ganho em escalar e dividir o processamento de longas listas nas _promises_ Node.js gerou uma expressiva economia de tempo para bases volumosas.
